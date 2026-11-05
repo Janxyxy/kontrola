@@ -87,9 +87,10 @@ class RaceDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
-    // swallow touch-generated behaviors
-    function onSelect() as Boolean { return true; }
-    function onBack() as Boolean { return true; }
+    // on devices behaviors run before onKey and swallow the key if they return true,
+    // so let SELECT/BACK fall through to onKey (buttons) or onTap/onSwipe (touch)
+    function onSelect() as Boolean { return false; }
+    function onBack() as Boolean { return false; }
     function onTap(evt as WatchUi.ClickEvent) as Boolean { return true; }
     function onSwipe(evt as WatchUi.SwipeEvent) as Boolean { return true; }
 
