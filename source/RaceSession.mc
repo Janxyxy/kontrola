@@ -55,7 +55,7 @@ class RaceSession {
         var session = ActivityRecording.createSession({
             :name => "Orienteering",
             :sport => Activity.SPORT_RUNNING,
-            :subSport => Activity.SUB_SPORT_TRAIL
+            :subSport => Activity.SUB_SPORT_GENERIC
         });
         _legField = session.createField("leg", 0, FitContributor.DATA_TYPE_UINT8,
             {:mesgType => FitContributor.MESG_TYPE_LAP});
