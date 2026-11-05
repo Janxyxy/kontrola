@@ -45,8 +45,9 @@ leg then continues from the previous control, as if the wrong punch never happen
 ### Screens
 
 1. **Main**: next control (circle with number, `/14`; finish symbol after the last one), leg time, total time
-2. **Body**: HR coloured by zone, leg distance, total distance
-3. **Splits**: last 5 leg times
+2. **Run**: time, distance, pace, HR (like the standard run screen)
+3. **Body**: HR coloured by zone, leg distance, total distance
+4. **Splits**: last 5 leg times
 
 The magenta ring around the edge shows course progress. It turns yellow while paused.
 After each punch the watch shows that leg's split for 4 s.

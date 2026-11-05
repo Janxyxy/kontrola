@@ -172,6 +172,11 @@ class RaceSession {
         return (info != null && info.elapsedDistance != null) ? info.elapsedDistance as Float : 0.0;
     }
 
+    function speedMps() as Float {
+        var info = Activity.getActivityInfo();
+        return (info != null && info.currentSpeed != null) ? info.currentSpeed as Float : 0.0;
+    }
+
     function heartRate() as Number? {
         var info = Activity.getActivityInfo();
         return info != null ? info.currentHeartRate : null;

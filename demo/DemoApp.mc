@@ -100,5 +100,6 @@ class DemoRace extends RaceSession {
     function legMs() as Number { return fakeLeg; }
     function distanceM() as Float { return 4870.0; }
     function legDistanceM() as Float { return 312.0; }
+    function speedMps() as Float { return 3.2; }
     function heartRate() as Number? { return 168; }
 }

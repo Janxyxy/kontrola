@@ -6,7 +6,7 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-const PAGE_COUNT = 3;          // 0 main, 1 body, 2 splits
+const PAGE_COUNT = 4;          // 0 main, 1 run, 2 body, 3 splits
 const SPLIT_POPUP_MS = 4000;   // how long the split is shown after a punch
 
 // Course overprint colour, used for every course symbol (start, controls, finish, progress)
@@ -79,6 +79,8 @@ class RaceView extends WatchUi.View {
         if (page == 0) {
             drawMain(dc);
         } else if (page == 1) {
+            drawRun(dc);
+        } else if (page == 2) {
             drawBody(dc);
         } else {
             drawSplits(dc);
@@ -131,6 +133,36 @@ class RaceView extends WatchUi.View {
         var ty = y(0.75);
         text(dc, _cx, ty, sf, total, MUTED);
         text(dc, _cx, below(dc, ty, sf), Graphics.FONT_XTINY, "TOTAL", DIM_TEXT);
+    }
+
+    // Standard run fields in a 2x2 grid: time, distance / pace, heart rate
+    private function drawRun(dc as Graphics.Dc) as Void {
+        var hr = _race.heartRate();
+        var zone = hr != null ? _race.heartRateZone(hr) : 0;
+        var vals = [formatTime(_race.timerMs()), formatDist(_race.distanceM()),
+            formatPace(_race.speedMps()), hr != null ? hr.format("%d") : "--"];
+        var f = secondFont(dc, vals, x(0.34), y(0.25));
+        var vy1 = y(0.32);
+        var vy2 = y(0.63);
+        var ly1 = below(dc, vy1, f);
+        var ly2 = below(dc, vy2, f);
+        var lx = x(0.30);
+        var rx = x(0.70);
+
+        dc.setPenWidth(1);
+        dc.setColor(DIM_LINE, Graphics.COLOR_TRANSPARENT);
+        var my = (ly1 + vy2 - dc.getFontHeight(f) / 2) / 2;
+        dc.drawLine(x(0.1), my, x(0.9), my);
+        dc.drawLine(_cx, y(0.2), _cx, y(0.8));
+
+        text(dc, lx, vy1, f, vals[0], Graphics.COLOR_WHITE);
+        text(dc, lx, ly1, Graphics.FONT_XTINY, "TIME", DIM_TEXT);
+        text(dc, rx, vy1, f, vals[1], Graphics.COLOR_WHITE);
+        text(dc, rx, ly1, Graphics.FONT_XTINY, "KM", DIM_TEXT);
+        text(dc, lx, vy2, f, vals[2], Graphics.COLOR_WHITE);
+        text(dc, lx, ly2, Graphics.FONT_XTINY, "PACE", DIM_TEXT);
+        text(dc, rx, vy2, f, vals[3], zoneColor(zone));
+        text(dc, rx, ly2, Graphics.FONT_XTINY, zone > 0 ? "BPM Z" + zone.format("%d") : "BPM", DIM_TEXT);
     }
 
     private function drawBody(dc as Graphics.Dc) as Void {
@@ -287,7 +319,7 @@ class RaceView extends WatchUi.View {
     private function drawPageDots(dc as Graphics.Dc) as Void {
         var r = _cx - p(15);
         for (var i = 0; i < PAGE_COUNT; i++) {
-            var a = Math.toRadians(180 + (i - 1) * 9);
+            var a = Math.toRadians(180 + (i - (PAGE_COUNT - 1) / 2.0) * 9);
             var px = _cx + r * Math.cos(a);
             var py = _cy - r * Math.sin(a);
             dc.setColor(i == page ? Graphics.COLOR_WHITE : DIM_LINE, Graphics.COLOR_TRANSPARENT);
@@ -446,4 +478,16 @@ function formatTime(ms as Number) as String {
 
 function formatDist(m as Float) as String {
     return (m / 1000.0).format("%.2f");
+}
+
+// min/km from m/s, "--:--" when standing
+function formatPace(mps as Float) as String {
+    if (mps < 0.5) {
+        return "--:--";
+    }
+    var sec = (1000.0 / mps + 0.5).toNumber();
+    if (sec >= 3600) {
+        return "--:--";
+    }
+    return (sec / 60).format("%d") + ":" + (sec % 60).format("%02d");
 }
